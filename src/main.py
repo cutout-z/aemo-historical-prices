@@ -127,9 +127,14 @@ def _assert_settled_history_unchanged(
     value_cols = [c for c in protected_cols if c not in key_cols]
     left = both[[f"{c}_before" for c in value_cols]].set_axis(value_cols, axis=1)
     right = both[[f"{c}_after" for c in value_cols]].set_axis(value_cols, axis=1)
+    # Settled values must match exactly: pandas' default rtol=1e-5 would let 1000.00 -> 1000.01 through.
     try:
         assert_frame_equal(
-            left.reset_index(drop=True), right.reset_index(drop=True), check_dtype=False
+            left.reset_index(drop=True),
+            right.reset_index(drop=True),
+            check_dtype=False,
+            rtol=0,
+            atol=0,
         )
     except AssertionError as exc:
         raise RuntimeError(
